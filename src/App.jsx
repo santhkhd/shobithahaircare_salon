@@ -4,6 +4,7 @@ import Layout from './components/Layout';
 import { BookingProvider } from './context/BookingContext';
 import { CartProvider } from './context/CartContext';
 import { SiteSettingsProvider } from './context/SiteSettingsContext';
+import { LanguageProvider } from './context/LanguageContext';
 
 // Pages
 import Home from './pages/Home';
@@ -24,38 +25,40 @@ const PriceManager = lazy(() => import('./pages/PriceManager'));
 
 function App() {
     return (
-        <SiteSettingsProvider>
-            <BookingProvider>
-                <CartProvider>
-                    <Layout>
-                        <Suspense fallback={
-                            <div className="min-h-screen flex items-center justify-center bg-[#FAF8F5] text-[#4A0A16] font-serif font-bold text-lg">
-                                Loading...
-                            </div>
-                        }>
-                            <Routes>
-                                <Route path="/" element={<Home />} />
-                                <Route path="/services" element={<Services />} />
-                                <Route path="/services/:id" element={<ServiceDetail />} />
-                                <Route path="/bridal" element={<Bridal />} />
-                                <Route path="/store" element={<WeddingStore />} />
-                                <Route path="/wedding-store" element={<WeddingStore />} />
-                                <Route path="/marriage-items" element={<WeddingStore />} />
-                                <Route path="/gallery" element={<Gallery />} />
-                                <Route path="/pricing" element={<Pricing />} />
-                                <Route path="/reviews" element={<Reviews />} />
-                                <Route path="/blog" element={<Blog />} />
-                                <Route path="/blog/:id" element={<BlogPost />} />
-                                <Route path="/contact" element={<Contact />} />
-                                <Route path="/admin" element={<PriceManager />} />
-                                <Route path="/price-editor" element={<PriceManager />} />
-                                <Route path="*" element={<NotFound />} />
-                            </Routes>
-                        </Suspense>
-                    </Layout>
-                </CartProvider>
-            </BookingProvider>
-        </SiteSettingsProvider>
+        <LanguageProvider>
+            <SiteSettingsProvider>
+                <BookingProvider>
+                    <CartProvider>
+                        <Layout>
+                            <Suspense fallback={
+                                <div className="min-h-screen flex items-center justify-center bg-[#FAF8F5] text-[#4A0A16] font-serif font-bold text-lg">
+                                    Loading...
+                                </div>
+                            }>
+                                <Routes>
+                                    <Route path="/" element={<Home />} />
+                                    <Route path="/services" element={<Services />} />
+                                    <Route path="/services/:id" element={<ServiceDetail />} />
+                                    <Route path="/bridal" element={<Bridal />} />
+                                    <Route path="/store" element={<WeddingStore />} />
+                                    <Route path="/wedding-store" element={<WeddingStore />} />
+                                    <Route path="/marriage-items" element={<WeddingStore />} />
+                                    <Route path="/gallery" element={<Gallery />} />
+                                    <Route path="/pricing" element={<Pricing />} />
+                                    <Route path="/reviews" element={<Reviews />} />
+                                    <Route path="/blog" element={<Blog />} />
+                                    <Route path="/blog/:id" element={<BlogPost />} />
+                                    <Route path="/contact" element={<Contact />} />
+                                    <Route path="/admin" element={<PriceManager />} />
+                                    <Route path="/price-editor" element={<PriceManager />} />
+                                    <Route path="*" element={<NotFound />} />
+                                </Routes>
+                            </Suspense>
+                        </Layout>
+                    </CartProvider>
+                </BookingProvider>
+            </SiteSettingsProvider>
+        </LanguageProvider>
     );
 }
 

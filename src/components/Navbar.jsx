@@ -4,6 +4,7 @@ import { FaPhoneAlt, FaWhatsapp, FaCalendarCheck, FaHeart, FaShoppingBag } from 
 import { useBooking } from '../context/BookingContext';
 import { useCart } from '../context/CartContext';
 import { useSiteSettings } from '../context/SiteSettingsContext';
+import { useLanguage } from '../context/LanguageContext';
 import OfferBanner from './OfferBanner';
 import Logo from './Logo';
 
@@ -14,6 +15,7 @@ const Navbar = () => {
     const { openBooking } = useBooking();
     const { cartCount, openCart } = useCart();
     const { pageVisibility, salonStatus, brandingSettings } = useSiteSettings();
+    const { lang, toggleLanguage, t } = useLanguage();
     const showNavbarLogo = brandingSettings?.showNavbarLogo !== false;
     const location = useLocation();
     const navigate = useNavigate();
@@ -87,15 +89,15 @@ const Navbar = () => {
     }
 
     const allNavLinks = [
-        { name: 'Home', path: '/', visible: true },
-        { name: 'Services', path: '/services', visible: true },
-        { name: 'Bridal', path: '/bridal', visible: pageVisibility.bridal },
-        { name: 'Store', path: '/wedding-store', visible: pageVisibility.store },
-        { name: 'Gallery', path: '/gallery', visible: pageVisibility.gallery },
-        { name: 'Pricing', path: '/pricing', visible: pageVisibility.pricing },
-        { name: 'Reviews', path: '/reviews', visible: pageVisibility.reviews },
-        { name: 'Blog', path: '/blog', visible: pageVisibility.blog },
-        { name: 'Contact', path: '/contact', visible: pageVisibility.contact },
+        { name: t('navHome'), path: '/', visible: true },
+        { name: t('navServices'), path: '/services', visible: true },
+        { name: t('navBridal'), path: '/bridal', visible: pageVisibility.bridal },
+        { name: t('navStore'), path: '/wedding-store', visible: pageVisibility.store },
+        { name: t('navGallery'), path: '/gallery', visible: pageVisibility.gallery },
+        { name: t('navPricing'), path: '/pricing', visible: pageVisibility.pricing },
+        { name: t('navReviews'), path: '/reviews', visible: pageVisibility.reviews },
+        { name: t('navBlog'), path: '/blog', visible: pageVisibility.blog },
+        { name: t('navContact'), path: '/contact', visible: pageVisibility.contact },
     ];
     const navLinks = allNavLinks.filter(l => l.visible);
 
@@ -164,6 +166,16 @@ const Navbar = () => {
 
                 {/* Desktop Action Buttons */}
                 <div className="hidden lg:flex items-center gap-2 xl:gap-3 shrink-0">
+                    {/* EN / മലയാളം Toggle */}
+                    <button
+                        type="button"
+                        onClick={toggleLanguage}
+                        className="px-2.5 py-1 rounded-full border border-amber-300 bg-amber-50 hover:bg-amber-100 text-[#4A0A16] text-[11px] font-black transition active:scale-95"
+                        title="Switch English / Malayalam"
+                    >
+                        {lang === 'en' ? 'മലയാളം' : 'EN'}
+                    </button>
+
                     {/* Cart Drawer Trigger */}
                     <button
                         onClick={openCart}
@@ -195,8 +207,17 @@ const Navbar = () => {
                     </button>
                 </div>
 
-                {/* Mobile Right Icons: Cart + Favorite Heart + Circular Gold Phone + Hamburger */}
+                {/* Mobile Right Icons: Language + Cart + Favorite Heart + Circular Gold Phone + Hamburger */}
                 <div className="flex items-center gap-2 lg:hidden">
+                    <button
+                        type="button"
+                        onClick={toggleLanguage}
+                        className="px-2 py-1 rounded-full border border-amber-300 bg-amber-50 text-[#4A0A16] text-[10px] font-black active:scale-95 transition"
+                        aria-label="Switch Language"
+                    >
+                        {lang === 'en' ? 'മല' : 'EN'}
+                    </button>
+
                     {/* Mobile Cart Button */}
                     <button
                         onClick={openCart}

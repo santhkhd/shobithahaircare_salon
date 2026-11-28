@@ -5,6 +5,7 @@ import Footer from './Footer';
 import CartDrawer from './CartDrawer';
 import { FaPhoneAlt, FaArrowUp, FaWhatsapp, FaCalendarCheck, FaShoppingBag } from 'react-icons/fa';
 import WhatsAppWidget from './WhatsAppWidget';
+import PwaInstallBanner from './PwaInstallBanner';
 import { useBooking } from '../context/BookingContext';
 import { useCart } from '../context/CartContext';
 
@@ -56,6 +57,9 @@ const Layout = ({ children }) => {
 
             {/* Slide-out Cart Drawer */}
             <CartDrawer />
+
+            {/* PWA Install App Banner */}
+            {!isAdminRoute && <PwaInstallBanner />}
 
             {/* Floating Quick Cart Pill when items are in cart */}
             {cartCount > 0 && !isAdminRoute && (

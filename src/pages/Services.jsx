@@ -9,6 +9,7 @@ import {
 } from 'react-icons/fa';
 import { getDiscountDetails } from '../utils/pricing';
 import { useSiteSettings } from '../context/SiteSettingsContext';
+import { useLanguage } from '../context/LanguageContext';
 import Logo from '../components/Logo';
 
 import heroBride from '../assets/images/hero-kerala-bride.jpg';
@@ -78,7 +79,8 @@ const Services = () => {
     const [favorites, setFavorites] = useState({});
     const [activeSlide, setActiveSlide] = useState(0);
     const [visibleCount, setVisibleCount] = useState(24);
-    const { openBooking } = useBooking();
+    const { openBooking, bookingBag, toggleBookingBagItem, clearBookingBag, openBookingWithBag } = useBooking();
+    const { t } = useLanguage();
     const scrollContainerRef = useRef(null);
     const loadMoreRef = useRef(null);
 
@@ -492,23 +494,34 @@ const Services = () => {
                                             </div>
                                         </div>
 
-                                        {/* Two Action Buttons: Details & Book Now */}
+                                        {/* Two Action Buttons: + Combo & Book Now */}
                                         <div className="grid grid-cols-2 gap-1.5 pt-1">
-                                            <Link
-                                                to={`/services/${service.id}`}
-                                                className="py-1.5 sm:py-2 px-1 rounded-xl border border-gray-300 hover:border-amber-400 text-gray-800 text-[10px] sm:text-xs font-bold text-center transition-colors bg-gray-50/80 hover:bg-amber-50/40 flex items-center justify-center truncate"
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleBookingBagItem({ ...service, price: discount.displayPrice })}
+                                                className={`py-1.5 sm:py-2 px-1 rounded-xl border text-[10px] sm:text-xs font-bold text-center transition-colors flex items-center justify-center truncate ${
+                                                    bookingBag.some((b) => b.id === service.id)
+                                                        ? 'bg-emerald-600 border-emerald-600 text-white'
+                                                        : 'border-amber-300 text-amber-900 bg-amber-50/70 hover:bg-amber-100'
+                                                }`}
                                             >
-                                                Details
-                                            </Link>
+                                                {bookingBag.some((b) => b.id === service.id) ? t('addedCombo') : t('addToCombo')}
+                                            </button>
                                             <button
                                                 type="button"
                                                 onClick={() => openBooking({ ...service, price: discount.displayPrice })}
                                                 className="py-1.5 sm:py-2 px-1 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 active:scale-95 text-white text-[10px] sm:text-xs font-bold text-center transition-all flex items-center justify-center gap-1 shadow-sm truncate"
                                             >
                                                 <FaCalendarCheck className="text-[10px] shrink-0" />
-                                                <span className="truncate">Book Now</span>
+                                                <span className="truncate">{t('bookNow')}</span>
                                             </button>
                                         </div>
+                                        <Link
+                                            to={`/services/${service.id}`}
+                                            className="mt-1.5 block text-center text-[10px] sm:text-[11px] font-bold text-gray-500 hover:text-amber-800 underline-offset-2 hover:underline"
+                                        >
+                                            View Full Details →
+                                        </Link>
                                     </div>
                                 </div>
                             );
@@ -560,6 +573,35 @@ const Services = () => {
                                 </button>
                             </>
                         )}
+                    </div>
+                )}
+                {/* Floating Multi-Service Combo Booking Bar */}
+                {bookingBag.length > 0 && (
+                    <div className="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md bg-[#4A0A16] text-white px-4 py-3 rounded-2xl shadow-2xl border-2 border-amber-300 flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                            <div className="text-xs font-black text-amber-300">
+                                {bookingBag.length} {t('bookingBagTitle')}
+                            </div>
+                            <div className="text-[11px] text-amber-100/90 truncate">
+                                {bookingBag.map((b) => b.name).join(', ')}
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                            <button
+                                type="button"
+                                onClick={clearBookingBag}
+                                className="text-[11px] font-bold text-amber-200 hover:text-white px-2 py-1"
+                            >
+                                Clear
+                            </button>
+                            <button
+                                type="button"
+                                onClick={openBookingWithBag}
+                                className="px-3.5 py-2 rounded-xl bg-amber-300 hover:bg-amber-200 text-[#4A0A16] text-xs font-black transition active:scale-95 whitespace-nowrap"
+                            >
+                                {t('bookComboNow')}
+                            </button>
+                        </div>
                     </div>
                 )}
             </div>

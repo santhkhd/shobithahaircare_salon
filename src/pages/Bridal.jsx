@@ -10,6 +10,7 @@ import {
 } from 'react-icons/fa';
 import Logo from '../components/Logo';
 import { useSiteSettings } from '../context/SiteSettingsContext';
+import BridalPackageBuilder from '../components/BridalPackageBuilder';
 
 // High-resolution image assets
 import bridalHeroBride from '../assets/images/bridal-hero-purple-saree.jpg';
@@ -283,6 +284,9 @@ const Bridal = () => {
                         <FaArrowRight size={11} />
                     </Link>
                 </div>
+
+                {/* 4b. CUSTOM BRIDAL PACKAGE BUILDER & MUHURTHAM DATE CHECKER */}
+                <BridalPackageBuilder />
 
                 {/* 5. WHY CHOOSE SHOBITHA BRIDAL STUDIO? */}
                 <div className="my-7 sm:my-10">

@@ -19,6 +19,8 @@ import InstagramFeed from '../components/InstagramFeed';
 import PriceCalculator from '../components/PriceCalculator';
 import LaurelBranch from '../components/LaurelBranch';
 import Logo from '../components/Logo';
+import TreatmentQuiz from '../components/TreatmentQuiz';
+import GiftVouchersSection from '../components/GiftVouchersSection';
 import { useSiteSettings } from '../context/SiteSettingsContext';
 
 // Bundled high-resolution images
@@ -779,6 +781,10 @@ const Home = () => {
                         );
                     })()}
                 </section>
+
+                {/* 12b. TREATMENT FINDER QUIZ & DIGITAL GIFT VOUCHERS */}
+                <TreatmentQuiz />
+                <GiftVouchersSection />
 
                 {/* ============================================================ */}
                 {/* 13. READY FOR YOUR DREAM MAKEOVER CTA SECTION               */}

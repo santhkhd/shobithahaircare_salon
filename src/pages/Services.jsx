@@ -8,6 +8,7 @@ import {
     FaRegHeart, FaHeart, FaChevronRight, FaPhoneAlt, FaWhatsapp, FaTimes 
 } from 'react-icons/fa';
 import { getDiscountDetails } from '../utils/pricing';
+import { specialOffers } from '../data/offers';
 import { useSiteSettings } from '../context/SiteSettingsContext';
 import { useLanguage } from '../context/LanguageContext';
 import Logo from '../components/Logo';
@@ -78,6 +79,14 @@ const Services = () => {
     const [activeCategory, setActiveCategory] = useState('All');
     const [favorites, setFavorites] = useState({});
     const [activeSlide, setActiveSlide] = useState(0);
+    const [promoBanner, setPromoBanner] = useState(() => {
+        try {
+            const saved = JSON.parse(localStorage.getItem('shobitha_custom_offers') || '{}');
+            return { ...specialOffers.promoBanner, ...(saved.promoBanner || {}) };
+        } catch (e) {
+            return specialOffers.promoBanner;
+        }
+    });
     const [visibleCount, setVisibleCount] = useState(24);
     const { openBooking, bookingBag, toggleBookingBagItem, clearBookingBag, openBookingWithBag } = useBooking();
     const { t } = useLanguage();
@@ -163,6 +172,21 @@ const Services = () => {
         return () => window.removeEventListener('service_images_updated', handleImageUpdate);
     }, []);
 
+    useEffect(() => {
+        const handleOffersUpdate = () => {
+            try {
+                const saved = JSON.parse(localStorage.getItem('shobitha_custom_offers') || '{}');
+                setPromoBanner({ ...specialOffers.promoBanner, ...(saved.promoBanner || {}) });
+            } catch (e) {}
+        };
+        window.addEventListener('offers_updated', handleOffersUpdate);
+        window.addEventListener('storage', handleOffersUpdate);
+        return () => {
+            window.removeEventListener('offers_updated', handleOffersUpdate);
+            window.removeEventListener('storage', handleOffersUpdate);
+        };
+    }, []);
+
     const toggleFavorite = (id) => {
         setFavorites((prev) => {
             const updated = { ...prev, [id]: !prev[id] };
@@ -225,7 +249,22 @@ const Services = () => {
         [filteredServices, visibleCount]
     );
 
-    const currentSlide = carouselSlides[activeSlide];
+    const resolvedSlides = useMemo(() => {
+        return carouselSlides.map((s, idx) =>
+            idx === 2 && promoBanner
+                ? {
+                      titleLine1: promoBanner.title || s.titleLine1,
+                      titleLine2: promoBanner.highlight || s.titleLine2,
+                      subtitle: promoBanner.subtitle || s.subtitle,
+                      image: promoBanner.image || s.image,
+                      route: promoBanner.linkRoute || s.route,
+                      buttonText: promoBanner.buttonText || s.buttonText,
+                  }
+                : s
+        );
+    }, [promoBanner]);
+
+    const currentSlide = resolvedSlides[activeSlide];
 
     return (
         <div className="pt-24 sm:pt-28 pb-20 md:pb-24 bg-[#FAF8F5] min-h-screen">

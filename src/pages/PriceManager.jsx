@@ -99,67 +99,6 @@ const PriceManager = () => {
     const [promoLinkRoute, setPromoLinkRoute] = useState(specialOffers.promoBanner?.linkRoute || "/services");
     const [promoImage, setPromoImage] = useState(specialOffers.promoBanner?.image || luxuryGoldFacial);
     const [customImageUrl, setCustomImageUrl] = useState('');
-    const [promoUploading, setPromoUploading] = useState(false);
-    const [showPromo172Picker, setShowPromo172Picker] = useState(false);
-    const [promoServiceSearch, setPromoServiceSearch] = useState('');
-
-    const savePromoPhotoInstant = (newImg) => {
-        setPromoImage(newImg);
-        try {
-            const prev = JSON.parse(localStorage.getItem('shobitha_custom_offers') || '{}');
-            const updatedOffers = {
-                ...prev,
-                showTopBanner: bannerActive,
-                banner: {
-                    ...(prev.banner || {}),
-                    badge: bannerBadge,
-                    text: bannerText,
-                    linkText: "Book Now",
-                    linkRoute: "/services",
-                    whatsappMessage: bannerWhatsapp || `Inquiry for ${bannerBadge}: ${bannerText}`
-                },
-                promoBanner: {
-                    title: promoTitle,
-                    highlight: promoHighlight,
-                    subtitle: promoSubtitle,
-                    buttonText: promoButtonText,
-                    linkRoute: promoLinkRoute,
-                    image: newImg
-                }
-            };
-            localStorage.setItem('shobitha_custom_offers', JSON.stringify(updatedOffers));
-            window.dispatchEvent(new Event('offers_updated'));
-            window.dispatchEvent(new Event('prices_updated'));
-        } catch (e) {
-            console.error(e);
-        }
-    };
-
-    const handlePromoPhotoUpload = async (file) => {
-        if (!file) return;
-        if (!file.type.startsWith('image/')) {
-            alert('Please select a valid image file (JPG, PNG, WebP, AVIF).');
-            return;
-        }
-        const tempUrl = URL.createObjectURL(file);
-        setPromoImage(tempUrl);
-        setPromoUploading(true);
-        try {
-            const uploadRes = await smartUploadServiceImage(file, 'promo-banner', `promo-banner-${Date.now()}.webp`, {
-                webhookUrl: sheetWebhookUrl,
-                clientResizeFn: resizeAndOptimizeImage
-            });
-            if (!uploadRes.success) throw new Error(uploadRes.reason || 'Upload failed');
-            savePromoPhotoInstant(uploadRes.url);
-            setSavedNotification('✓ Promo banner photo updated & saved live!');
-            setTimeout(() => setSavedNotification(false), 3000);
-        } catch (err) {
-            alert('Failed to upload promo photo: ' + err.message);
-        } finally {
-            setPromoUploading(false);
-            setTimeout(() => URL.revokeObjectURL(tempUrl), 500);
-        }
-    };
 
     // 1. Feature: Blog Publisher state
     const [customBlogs, setCustomBlogs] = useState(() => {
@@ -1313,9 +1252,6 @@ function doPost(e) {
         offerSheet.appendRow(["Promo Title", data.promoBanner.title || ""]);
         offerSheet.appendRow(["Promo Subtitle", data.promoBanner.subtitle || ""]);
         offerSheet.appendRow(["Promo Highlight", data.promoBanner.highlight || ""]);
-        if (data.promoBanner.image && String(data.promoBanner.image).indexOf("[Base64") === -1) {
-          offerSheet.appendRow(["Promo Image", data.promoBanner.image]);
-        }
       }
       offerSheet.appendRow(["Last Updated", data.timestamp || new Date().toISOString()]);
     }
@@ -2786,7 +2722,27 @@ function doGet(e) {
                                     <input
                                         type="checkbox"
                                         checked={bannerActive}
-                                        onChange={(e) => setBannerActive(e.target.checked)}
+                                        onChange={(e) => {
+                                            const nextActive = e.target.checked;
+                                            setBannerActive(nextActive);
+                                            try {
+                                                const existing = JSON.parse(localStorage.getItem('shobitha_custom_offers') || '{}');
+                                                const updated = {
+                                                    ...existing,
+                                                    showTopBanner: nextActive,
+                                                    banner: {
+                                                        ...(existing.banner || {}),
+                                                        badge: bannerBadge,
+                                                        text: bannerText,
+                                                        linkText: "Book Now",
+                                                        linkRoute: "/services",
+                                                        whatsappMessage: bannerWhatsapp || `Inquiry for ${bannerBadge}: ${bannerText}`
+                                                    }
+                                                };
+                                                localStorage.setItem('shobitha_custom_offers', JSON.stringify(updated));
+                                                window.dispatchEvent(new Event('prices_updated'));
+                                            } catch (err) {}
+                                        }}
                                         className="sr-only peer"
                                     />
                                     <div className="w-12 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#B98327]"></div>
@@ -2897,74 +2853,17 @@ function doGet(e) {
                                 </div>
                             </div>
 
-                            {/* Photo Picker: Presets + Upload New + Pick from 172 Services */}
-                            <div className="pt-3 border-t border-gray-100 space-y-3">
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <label className="block text-xs font-black text-gray-700 uppercase">
-                                        Select Promo Photo:
-                                    </label>
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <label
-                                            htmlFor="promo-banner-upload"
-                                            className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 cursor-pointer transition active:scale-95 shadow-2xs ${
-                                                promoUploading
-                                                    ? 'bg-gray-400 text-white cursor-wait'
-                                                    : 'bg-[#4A0A16] hover:bg-[#681022] text-amber-300'
-                                            }`}
-                                        >
-                                            <FaCloudUploadAlt size={13} />
-                                            <span>{promoUploading ? 'Uploading...' : '📁 Upload New Photo'}</span>
-                                        </label>
-                                        <input
-                                            id="promo-banner-upload"
-                                            type="file"
-                                            accept="image/*"
-                                            disabled={promoUploading}
-                                            className="hidden"
-                                            onChange={(e) => {
-                                                if (e.target.files?.[0]) {
-                                                    handlePromoPhotoUpload(e.target.files[0]);
-                                                    e.target.value = '';
-                                                }
-                                            }}
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowPromo172Picker((v) => !v)}
-                                            className={`px-3 py-1.5 rounded-xl text-xs font-black border transition active:scale-95 flex items-center gap-1.5 ${
-                                                showPromo172Picker
-                                                    ? 'bg-amber-600 text-white border-amber-700'
-                                                    : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300'
-                                            }`}
-                                        >
-                                            <FaImage size={12} />
-                                            <span>{showPromo172Picker ? 'Hide 172 Service List' : 'Pick from 172 Service Images'}</span>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                {/* Paste Custom Image URL */}
-                                <div className="flex items-center gap-2">
-                                    <input
-                                        type="text"
-                                        placeholder="Or paste any image URL (https://... or /images/services/...)"
-                                        value={typeof promoImage === 'string' && !promoImage.startsWith('data:') && !promoImage.startsWith('blob:') ? promoImage : ''}
-                                        onChange={(e) => savePromoPhotoInstant(e.target.value)}
-                                        className="flex-1 bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs font-mono text-gray-800 outline-none focus:ring-2 focus:ring-amber-500"
-                                    />
-                                </div>
-
-                                {/* Quick 8 Presets */}
+                            {/* Photo Picker */}
+                            <div className="pt-3 border-t border-gray-100">
+                                <label className="block text-xs font-black text-gray-700 uppercase mb-2">
+                                    Select Promo Photo:
+                                </label>
                                 <div className="grid grid-cols-4 gap-2">
                                     {imagePresets.map((preset, idx) => (
                                         <button
                                             key={idx}
                                             type="button"
-                                            onClick={() => {
-                                                savePromoPhotoInstant(preset.image);
-                                                setSavedNotification(`✓ Promo photo updated to "${preset.name}"!`);
-                                                setTimeout(() => setSavedNotification(false), 2000);
-                                            }}
+                                            onClick={() => setPromoImage(preset.image)}
                                             className={`relative rounded-xl overflow-hidden border-2 text-left group ${
                                                 promoImage === preset.image
                                                     ? 'border-[#B98327] ring-2 ring-amber-300'
@@ -2974,7 +2873,7 @@ function doGet(e) {
                                             <img
                                                 src={preset.image}
                                                 alt={preset.name}
-                                                className="w-full h-14 sm:h-16 object-cover object-top"
+                                                className="w-full h-14 sm:h-16 object-cover"
                                             />
                                             <div className="absolute inset-0 bg-black/40 flex items-end p-1">
                                                 <span className="text-[9px] text-white font-bold truncate">
@@ -2984,63 +2883,6 @@ function doGet(e) {
                                         </button>
                                     ))}
                                 </div>
-
-                                {/* Searchable 172 Service Images Picker */}
-                                {showPromo172Picker && (
-                                    <div className="p-3.5 rounded-2xl bg-[#FAF8F5] border border-amber-200 space-y-3">
-                                        <div className="relative flex items-center">
-                                            <FaSearch className="absolute left-3 text-gray-400 text-xs" />
-                                            <input
-                                                type="text"
-                                                placeholder="Search 172 service images (e.g. Keratin, Bridal, Gold Facial, Layer Cut)..."
-                                                value={promoServiceSearch}
-                                                onChange={(e) => setPromoServiceSearch(e.target.value)}
-                                                className="w-full pl-8 pr-3 py-2 rounded-xl border border-amber-200 bg-white text-xs outline-none focus:ring-2 focus:ring-amber-500"
-                                            />
-                                        </div>
-                                        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 max-h-64 overflow-y-auto pr-1">
-                                            {serviceImagePrompts
-                                                .filter((p) => {
-                                                    const q = promoServiceSearch.trim().toLowerCase();
-                                                    return !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
-                                                })
-                                                .slice(0, 48)
-                                                .map((item) => {
-                                                    const imgSrc = getServiceDisplayImage(item);
-                                                    const isSelected = promoImage === imgSrc;
-                                                    return (
-                                                        <button
-                                                            key={item.id}
-                                                            type="button"
-                                                            onClick={() => {
-                                                                savePromoPhotoInstant(imgSrc);
-                                                                setSavedNotification(`✓ Selected "${item.name}" photo & saved live!`);
-                                                                setTimeout(() => setSavedNotification(false), 2500);
-                                                            }}
-                                                            className={`relative rounded-xl overflow-hidden border-2 text-left transition ${
-                                                                isSelected
-                                                                    ? 'border-emerald-600 ring-2 ring-emerald-300'
-                                                                    : 'border-gray-200 hover:border-amber-400'
-                                                            }`}
-                                                            title={item.name}
-                                                        >
-                                                            <img
-                                                                src={imgSrc}
-                                                                alt={item.name}
-                                                                className="w-full h-16 object-cover object-top"
-                                                                loading="lazy"
-                                                            />
-                                                            <div className="p-1 bg-white">
-                                                                <div className="text-[9px] font-bold text-gray-900 truncate">
-                                                                    {item.name}
-                                                                </div>
-                                                            </div>
-                                                        </button>
-                                                    );
-                                                })}
-                                        </div>
-                                    </div>
-                                )}
                             </div>
                         </div>
                     </div>

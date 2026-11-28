@@ -4,24 +4,45 @@ import { specialOffers } from '../data/offers';
 import { FaTag, FaArrowRight, FaTimes, FaWhatsapp } from 'react-icons/fa';
 import { useSiteSettings } from '../context/SiteSettingsContext';
 
+const getLiveOfferBanner = () => {
+    try {
+        const saved = window.localStorage.getItem('shobitha_custom_offers');
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            return {
+                showTopBanner: parsed.showTopBanner !== undefined ? Boolean(parsed.showTopBanner) : specialOffers.showTopBanner,
+                banner: { ...specialOffers.banner, ...(parsed.banner || {}) }
+            };
+        }
+    } catch (e) {}
+    return {
+        showTopBanner: Boolean(specialOffers.showTopBanner),
+        banner: specialOffers.banner
+    };
+};
+
 const OfferBanner = () => {
     const [dismissed, setDismissed] = useState(false);
-    const [, setBannerVersion] = useState(0);
+    const [liveOffer, setLiveOffer] = useState(getLiveOfferBanner);
     const { salonStatus } = useSiteSettings();
 
     useEffect(() => {
-        const handlePricesUpdated = () => {
-            setBannerVersion((v) => v + 1);
+        const handleRefresh = () => {
+            setLiveOffer(getLiveOfferBanner());
         };
-        window.addEventListener('prices_updated', handlePricesUpdated);
-        return () => window.removeEventListener('prices_updated', handlePricesUpdated);
+        window.addEventListener('prices_updated', handleRefresh);
+        window.addEventListener('storage', handleRefresh);
+        return () => {
+            window.removeEventListener('prices_updated', handleRefresh);
+            window.removeEventListener('storage', handleRefresh);
+        };
     }, []);
 
-    if (!specialOffers.showTopBanner || dismissed) {
+    if (!liveOffer.showTopBanner || dismissed) {
         return null;
     }
 
-    const { badge, text, linkText, linkRoute, whatsappMessage } = specialOffers.banner;
+    const { badge, text, linkText, linkRoute, whatsappMessage } = liveOffer.banner;
 
     return (
         <div className="relative z-50 bg-gradient-to-r from-[#B8860B] via-[#D4AF37] to-[#8C6D1F] text-white py-1.5 px-3 sm:px-4 shadow-sm text-xs sm:text-sm font-medium">

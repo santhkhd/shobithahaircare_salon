@@ -8,16 +8,9 @@ import {
     FaRegHeart, FaHeart, FaChevronRight, FaPhoneAlt, FaWhatsapp, FaTimes 
 } from 'react-icons/fa';
 import { getDiscountDetails } from '../utils/pricing';
-import { specialOffers } from '../data/offers';
 import { useSiteSettings } from '../context/SiteSettingsContext';
 import { useLanguage } from '../context/LanguageContext';
 import Logo from '../components/Logo';
-
-import heroBride from '../assets/images/hero-kerala-bride.jpg';
-import bridalBannerBride from '../assets/images/bridal-banner-bride.jpg';
-import bridalMuhurtham from '../assets/images/bridal-muhurtham.jpg';
-import hairTreatment from '../assets/images/hair-treatment.jpg';
-import skinFacial from '../assets/images/skin-facial.jpg';
 
 const categoryMeta = [
     { name: 'All', label: 'All', icon: FaThLarge },
@@ -36,41 +29,6 @@ const categoryMeta = [
     { name: 'Salon Packages & Combos', label: 'Packages', icon: FaTag }
 ];
 
-const carouselSlides = [
-    {
-        titleLine1: 'Bridal Makeup',
-        titleLine2: 'Packages',
-        subtitle: 'Elegant • Traditional • HD Makeup',
-        image: bridalBannerBride,
-        route: '/bridal',
-        buttonText: 'Book Now'
-    },
-    {
-        titleLine1: 'Signature Hair',
-        titleLine2: 'Treatments',
-        subtitle: 'Keratin • Hair Botox • Deep Repair',
-        image: hairTreatment,
-        route: '/services',
-        buttonText: 'Book Now'
-    },
-    {
-        titleLine1: 'O3+ & Gold Radiance',
-        titleLine2: 'Facials',
-        subtitle: 'De-Tan • Skin Polish • Glass Glow',
-        image: skinFacial,
-        route: '/services',
-        buttonText: 'Book Now'
-    },
-    {
-        titleLine1: 'Muhurtham Bridal',
-        titleLine2: 'Makeovers',
-        subtitle: 'Saree Draping • Mehndi • Hair Styling',
-        image: bridalMuhurtham,
-        route: '/bridal',
-        buttonText: 'Book Now'
-    }
-];
-
 const Services = () => {
     const { brandingSettings } = useSiteSettings();
     const showWatermarkLogo = Boolean(brandingSettings?.showWatermarkLogo);
@@ -78,28 +36,11 @@ const Services = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [activeCategory, setActiveCategory] = useState('All');
     const [favorites, setFavorites] = useState({});
-    const [activeSlide, setActiveSlide] = useState(0);
-    const [promoBanner, setPromoBanner] = useState(() => {
-        try {
-            const saved = JSON.parse(localStorage.getItem('shobitha_custom_offers') || '{}');
-            return { ...specialOffers.promoBanner, ...(saved.promoBanner || {}) };
-        } catch (e) {
-            return specialOffers.promoBanner;
-        }
-    });
     const [visibleCount, setVisibleCount] = useState(24);
     const { openBooking, bookingBag, toggleBookingBagItem, clearBookingBag, openBookingWithBag } = useBooking();
     const { t } = useLanguage();
     const scrollContainerRef = useRef(null);
     const loadMoreRef = useRef(null);
-
-    // Auto-advance carousel every 4 seconds
-    useEffect(() => {
-        const timer = setInterval(() => {
-            setActiveSlide((prev) => (prev + 1) % carouselSlides.length);
-        }, 4000);
-        return () => clearInterval(timer);
-    }, []);
 
     // Listen to URL query params (e.g. /services?category=Favorites or /services?q=cut)
     useEffect(() => {
@@ -172,21 +113,6 @@ const Services = () => {
         return () => window.removeEventListener('service_images_updated', handleImageUpdate);
     }, []);
 
-    useEffect(() => {
-        const handleOffersUpdate = () => {
-            try {
-                const saved = JSON.parse(localStorage.getItem('shobitha_custom_offers') || '{}');
-                setPromoBanner({ ...specialOffers.promoBanner, ...(saved.promoBanner || {}) });
-            } catch (e) {}
-        };
-        window.addEventListener('offers_updated', handleOffersUpdate);
-        window.addEventListener('storage', handleOffersUpdate);
-        return () => {
-            window.removeEventListener('offers_updated', handleOffersUpdate);
-            window.removeEventListener('storage', handleOffersUpdate);
-        };
-    }, []);
-
     const toggleFavorite = (id) => {
         setFavorites((prev) => {
             const updated = { ...prev, [id]: !prev[id] };
@@ -248,23 +174,6 @@ const Services = () => {
         () => filteredServices.slice(0, visibleCount),
         [filteredServices, visibleCount]
     );
-
-    const resolvedSlides = useMemo(() => {
-        return carouselSlides.map((s, idx) =>
-            idx === 2 && promoBanner
-                ? {
-                      titleLine1: promoBanner.title || s.titleLine1,
-                      titleLine2: promoBanner.highlight || s.titleLine2,
-                      subtitle: promoBanner.subtitle || s.subtitle,
-                      image: promoBanner.image || s.image,
-                      route: promoBanner.linkRoute || s.route,
-                      buttonText: promoBanner.buttonText || s.buttonText,
-                  }
-                : s
-        );
-    }, [promoBanner]);
-
-    const currentSlide = resolvedSlides[activeSlide];
 
     return (
         <div className="pt-24 sm:pt-28 pb-20 md:pb-24 bg-[#FAF8F5] min-h-screen">
@@ -361,61 +270,6 @@ const Services = () => {
                         <FaChevronRight size={11} />
                     </button>
                 </div>
-
-                {/* 3. Hero Promo Banner Carousel Card - Matching Reference Image */}
-                {activeCategory === 'All' && !searchTerm && (
-                    <div className="mb-5 sm:mb-6 rounded-2xl sm:rounded-3xl overflow-hidden shadow-xs border border-[#E8D9C5] bg-[#FAF3E8] relative min-h-[148px] sm:min-h-[175px] md:min-h-[195px] flex items-center select-none">
-                        {/* Right-side portrait image extending to top, bottom, and right edge without inner framing */}
-                        <div className="absolute right-0 top-0 bottom-0 w-[53%] sm:w-[50%] md:w-[46%] h-full overflow-hidden pointer-events-none">
-                            <img
-                                key={activeSlide}
-                                src={currentSlide.image}
-                                alt={`${currentSlide.titleLine1} ${currentSlide.titleLine2}`}
-                                className="w-full h-full object-cover object-[center_15%] transition-opacity duration-700 ease-in-out"
-                                loading="eager"
-                            />
-                            {/* Soft smooth gradient blend from the left cream background into the portrait */}
-                            <div className="absolute inset-0 bg-gradient-to-r from-[#FAF3E8] via-[#FAF3E8]/50 via-25% to-transparent pointer-events-none" />
-                        </div>
-
-                        {/* Left-side typography and button */}
-                        <div className="relative z-10 w-[64%] sm:w-[58%] pl-4 sm:pl-7 pr-1 py-3.5 sm:py-5 flex flex-col justify-center">
-                            <h2 className="text-[19px] sm:text-2xl md:text-3xl font-serif font-extrabold text-[#2A180E] leading-[1.12] tracking-tight">
-                                {currentSlide.titleLine1} <br />
-                                <span className="text-[#A47133] font-serif">{currentSlide.titleLine2}</span>
-                            </h2>
-                            <p className="text-[10px] sm:text-xs text-[#4C3B30] font-medium tracking-normal mt-1 sm:mt-1.5 whitespace-nowrap">
-                                {currentSlide.subtitle}
-                            </p>
-
-                            <div className="mt-2.5 sm:mt-3">
-                                <Link
-                                    to={currentSlide.route}
-                                    className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-[#B97A1E] to-[#925C10] hover:from-[#A86E18] hover:to-[#82500C] text-white text-[11px] sm:text-xs font-bold shadow-xs active:scale-95 transition-all w-fit"
-                                >
-                                    <span>{currentSlide.buttonText}</span>
-                                    <FaArrowRight size={9} />
-                                </Link>
-                            </div>
-                        </div>
-
-                        {/* Dots Pagination - Positioned in the transition area matching reference image */}
-                        <div className="absolute bottom-2.5 sm:bottom-3.5 left-[48%] sm:left-[46%] -translate-x-1/2 z-20 flex items-center gap-1.5 sm:gap-2">
-                            {carouselSlides.map((_, idx) => (
-                                <button
-                                    key={idx}
-                                    onClick={() => setActiveSlide(idx)}
-                                    className={`transition-all duration-300 flex items-center justify-center rounded-full ${
-                                        activeSlide === idx
-                                            ? 'w-3 h-3 sm:w-3.5 sm:h-3.5 bg-[#A47134] ring-2 ring-white shadow-xs'
-                                            : 'w-2 h-2 sm:w-2.5 sm:h-2.5 bg-white/95 hover:bg-white shadow-xs'
-                                    }`}
-                                    aria-label={`Go to slide ${idx + 1}`}
-                                />
-                            ))}
-                        </div>
-                    </div>
-                )}
 
                 {/* 4. Section Header with Vertical Gold Bar */}
                 <div className="flex items-center justify-between mb-3.5 pt-1">

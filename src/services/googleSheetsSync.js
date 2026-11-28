@@ -99,12 +99,31 @@ export const syncWithGoogleSheets = async () => {
             if (offersData['Banner Text']) {
                 specialOffers.banner.text = offersData['Banner Text'];
             }
+            if (offersData['Promo Title']) {
+                specialOffers.promoBanner.title = offersData['Promo Title'];
+            }
+            if (offersData['Promo Subtitle']) {
+                specialOffers.promoBanner.subtitle = offersData['Promo Subtitle'];
+            }
+            if (offersData['Promo Highlight']) {
+                specialOffers.promoBanner.highlight = offersData['Promo Highlight'];
+            }
+            if (offersData['Promo Image'] && !String(offersData['Promo Image']).startsWith('[Base64')) {
+                specialOffers.promoBanner.image = offersData['Promo Image'];
+            }
 
             try {
+                const prevOffers = JSON.parse(localStorage.getItem('shobitha_custom_offers') || '{}');
                 localStorage.setItem('shobitha_custom_offers', JSON.stringify({
+                    ...prevOffers,
                     showTopBanner: specialOffers.showTopBanner,
-                    banner: specialOffers.banner
+                    banner: specialOffers.banner,
+                    promoBanner: {
+                        ...(prevOffers.promoBanner || {}),
+                        ...specialOffers.promoBanner
+                    }
                 }));
+                window.dispatchEvent(new Event('offers_updated'));
             } catch (e) {}
         }
 

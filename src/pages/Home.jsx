@@ -40,6 +40,29 @@ const Home = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [favorites, setFavorites] = useState({});
     const [activeCategory, setActiveCategory] = useState('All');
+    const [promoBanner, setPromoBanner] = useState(() => {
+        try {
+            const saved = JSON.parse(localStorage.getItem('shobitha_custom_offers') || '{}');
+            return { ...specialOffers.promoBanner, ...(saved.promoBanner || {}) };
+        } catch (e) {
+            return specialOffers.promoBanner;
+        }
+    });
+
+    useEffect(() => {
+        const handleOffersUpdate = () => {
+            try {
+                const saved = JSON.parse(localStorage.getItem('shobitha_custom_offers') || '{}');
+                setPromoBanner({ ...specialOffers.promoBanner, ...(saved.promoBanner || {}) });
+            } catch (e) {}
+        };
+        window.addEventListener('offers_updated', handleOffersUpdate);
+        window.addEventListener('storage', handleOffersUpdate);
+        return () => {
+            window.removeEventListener('offers_updated', handleOffersUpdate);
+            window.removeEventListener('storage', handleOffersUpdate);
+        };
+    }, []);
     const scrollContainerRef = useRef(null);
 
     const [customImages, setCustomImages] = useState(() => {
@@ -350,6 +373,41 @@ const Home = () => {
                         )}
                     </div>
                 </form>
+
+                {/* ============================================================ */}
+                {/* 2b. FEATURED PROMO BANNER (SYNCED WITH ADMIN & SHEETS)       */}
+                {/* ============================================================ */}
+                {promoBanner && (
+                    <div className="mb-5 rounded-3xl overflow-hidden shadow-xs border border-[#E8D9C5] bg-[#FAF3E8] relative min-h-[155px] sm:min-h-[185px] flex items-center">
+                        <div className="absolute right-0 top-0 bottom-0 w-[52%] sm:w-[46%] h-full overflow-hidden pointer-events-none">
+                            <img
+                                src={promoBanner.image}
+                                alt={promoBanner.title}
+                                className="w-full h-full object-cover object-[center_15%]"
+                                loading="lazy"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-r from-[#FAF3E8] via-[#FAF3E8]/55 via-25% to-transparent pointer-events-none" />
+                        </div>
+                        <div className="relative z-10 w-[64%] sm:w-[58%] pl-5 sm:pl-8 pr-2 py-4 sm:py-6 flex flex-col justify-center">
+                            <h2 className="text-xl sm:text-3xl font-serif font-extrabold text-[#2A180E] leading-[1.12] tracking-tight">
+                                {promoBanner.title} <br />
+                                <span className="text-[#A47133] font-serif">{promoBanner.highlight}</span>
+                            </h2>
+                            <p className="text-xs sm:text-sm text-gray-700 font-medium mt-1.5 mb-3">
+                                {promoBanner.subtitle}
+                            </p>
+                            <div>
+                                <Link
+                                    to={promoBanner.linkRoute || '/services'}
+                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#8E580B] hover:bg-[#734608] text-white text-xs sm:text-sm font-bold shadow-xs transition active:scale-95"
+                                >
+                                    <span>{promoBanner.buttonText || 'Book Now'}</span>
+                                    <FaArrowRight size={10} />
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 {/* ============================================================ */}
                 {/* 3. HORIZONTAL CATEGORY PILLS (MATCHING GALLERY & REVIEWS)   */}

@@ -103,6 +103,38 @@ const PriceManager = () => {
     const [showPromo172Picker, setShowPromo172Picker] = useState(false);
     const [promoServiceSearch, setPromoServiceSearch] = useState('');
 
+    const savePromoPhotoInstant = (newImg) => {
+        setPromoImage(newImg);
+        try {
+            const prev = JSON.parse(localStorage.getItem('shobitha_custom_offers') || '{}');
+            const updatedOffers = {
+                ...prev,
+                showTopBanner: bannerActive,
+                banner: {
+                    ...(prev.banner || {}),
+                    badge: bannerBadge,
+                    text: bannerText,
+                    linkText: "Book Now",
+                    linkRoute: "/services",
+                    whatsappMessage: bannerWhatsapp || `Inquiry for ${bannerBadge}: ${bannerText}`
+                },
+                promoBanner: {
+                    title: promoTitle,
+                    highlight: promoHighlight,
+                    subtitle: promoSubtitle,
+                    buttonText: promoButtonText,
+                    linkRoute: promoLinkRoute,
+                    image: newImg
+                }
+            };
+            localStorage.setItem('shobitha_custom_offers', JSON.stringify(updatedOffers));
+            window.dispatchEvent(new Event('offers_updated'));
+            window.dispatchEvent(new Event('prices_updated'));
+        } catch (e) {
+            console.error(e);
+        }
+    };
+
     const handlePromoPhotoUpload = async (file) => {
         if (!file) return;
         if (!file.type.startsWith('image/')) {
@@ -118,8 +150,8 @@ const PriceManager = () => {
                 clientResizeFn: resizeAndOptimizeImage
             });
             if (!uploadRes.success) throw new Error(uploadRes.reason || 'Upload failed');
-            setPromoImage(uploadRes.url);
-            setSavedNotification('✓ Promo banner photo uploaded! Click Save Live to publish.');
+            savePromoPhotoInstant(uploadRes.url);
+            setSavedNotification('✓ Promo banner photo updated & saved live!');
             setTimeout(() => setSavedNotification(false), 3000);
         } catch (err) {
             alert('Failed to upload promo photo: ' + err.message);
@@ -1281,6 +1313,9 @@ function doPost(e) {
         offerSheet.appendRow(["Promo Title", data.promoBanner.title || ""]);
         offerSheet.appendRow(["Promo Subtitle", data.promoBanner.subtitle || ""]);
         offerSheet.appendRow(["Promo Highlight", data.promoBanner.highlight || ""]);
+        if (data.promoBanner.image && String(data.promoBanner.image).indexOf("[Base64") === -1) {
+          offerSheet.appendRow(["Promo Image", data.promoBanner.image]);
+        }
       }
       offerSheet.appendRow(["Last Updated", data.timestamp || new Date().toISOString()]);
     }
@@ -2914,7 +2949,7 @@ function doGet(e) {
                                         type="text"
                                         placeholder="Or paste any image URL (https://... or /images/services/...)"
                                         value={typeof promoImage === 'string' && !promoImage.startsWith('data:') && !promoImage.startsWith('blob:') ? promoImage : ''}
-                                        onChange={(e) => setPromoImage(e.target.value)}
+                                        onChange={(e) => savePromoPhotoInstant(e.target.value)}
                                         className="flex-1 bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs font-mono text-gray-800 outline-none focus:ring-2 focus:ring-amber-500"
                                     />
                                 </div>
@@ -2925,7 +2960,11 @@ function doGet(e) {
                                         <button
                                             key={idx}
                                             type="button"
-                                            onClick={() => setPromoImage(preset.image)}
+                                            onClick={() => {
+                                                savePromoPhotoInstant(preset.image);
+                                                setSavedNotification(`✓ Promo photo updated to "${preset.name}"!`);
+                                                setTimeout(() => setSavedNotification(false), 2000);
+                                            }}
                                             className={`relative rounded-xl overflow-hidden border-2 text-left group ${
                                                 promoImage === preset.image
                                                     ? 'border-[#B98327] ring-2 ring-amber-300'
@@ -2974,8 +3013,8 @@ function doGet(e) {
                                                             key={item.id}
                                                             type="button"
                                                             onClick={() => {
-                                                                setPromoImage(imgSrc);
-                                                                setSavedNotification(`✓ Selected "${item.name}" photo! Click Save Live to apply.`);
+                                                                savePromoPhotoInstant(imgSrc);
+                                                                setSavedNotification(`✓ Selected "${item.name}" photo & saved live!`);
                                                                 setTimeout(() => setSavedNotification(false), 2500);
                                                             }}
                                                             className={`relative rounded-xl overflow-hidden border-2 text-left transition ${

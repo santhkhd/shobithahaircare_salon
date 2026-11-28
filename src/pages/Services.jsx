@@ -1,5 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { services, categories, fallbackMap } from '../data/services';
 import { useBooking } from '../context/BookingContext';
 import { Link, useLocation } from 'react-router-dom';
@@ -78,8 +77,10 @@ const Services = () => {
     const [activeCategory, setActiveCategory] = useState('All');
     const [favorites, setFavorites] = useState({});
     const [activeSlide, setActiveSlide] = useState(0);
+    const [visibleCount, setVisibleCount] = useState(24);
     const { openBooking } = useBooking();
     const scrollContainerRef = useRef(null);
+    const loadMoreRef = useRef(null);
 
     // Auto-advance carousel every 4 seconds
     useEffect(() => {
@@ -179,19 +180,48 @@ const Services = () => {
 
     const favoriteCount = Object.values(favorites).filter(Boolean).length;
 
-    const filteredServices = services.filter((service) => {
-        if (service.hidden) return false;
-        const matchesSearch =
-            service.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            service.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            service.category.toLowerCase().includes(searchTerm.toLowerCase());
-        
-        if (activeCategory === 'Favorites') {
-            return matchesSearch && favorites[service.id];
-        }
-        const matchesCategory = activeCategory === 'All' || service.category === activeCategory;
-        return matchesSearch && matchesCategory;
-    });
+    const filteredServices = useMemo(() => {
+        const q = searchTerm.trim().toLowerCase();
+        return services.filter((service) => {
+            if (service.hidden) return false;
+            const matchesSearch = !q ||
+                service.name.toLowerCase().includes(q) ||
+                service.description?.toLowerCase().includes(q) ||
+                service.category.toLowerCase().includes(q);
+
+            if (activeCategory === 'Favorites') {
+                return matchesSearch && favorites[service.id];
+            }
+            const matchesCategory = activeCategory === 'All' || service.category === activeCategory;
+            return matchesSearch && matchesCategory;
+        });
+    }, [searchTerm, activeCategory, favorites, priceVersion]);
+
+    // Reset visible slice when filter/search changes so switching tabs is instant
+    useEffect(() => {
+        setVisibleCount(24);
+    }, [activeCategory, searchTerm]);
+
+    // Auto-load next batch smoothly as user scrolls near bottom
+    useEffect(() => {
+        const el = loadMoreRef.current;
+        if (!el || visibleCount >= filteredServices.length) return;
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0]?.isIntersecting) {
+                    setVisibleCount((prev) => Math.min(prev + 24, filteredServices.length));
+                }
+            },
+            { rootMargin: '300px' }
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [visibleCount, filteredServices.length]);
+
+    const visibleServices = useMemo(
+        () => filteredServices.slice(0, visibleCount),
+        [filteredServices, visibleCount]
+    );
 
     const currentSlide = carouselSlides[activeSlide];
 
@@ -376,32 +406,28 @@ const Services = () => {
 
                 {/* 5. TWO-COLUMN SERVICE CARDS GRID (Strictly 2 Columns on Mobile!) */}
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-6">
-                    <AnimatePresence mode="popLayout">
-                        {filteredServices.map((service) => {
-                            const discount = getDiscountDetails(service.price, service.offerPrice);
-                            const isFav = favorites[service.id];
+                    {visibleServices.map((service) => {
+                        const discount = getDiscountDetails(service.price, service.offerPrice);
+                        const isFav = favorites[service.id];
 
-                            return (
-                                <motion.div
-                                    key={service.id}
-                                    layout
-                                    initial={{ opacity: 0, scale: 0.95 }}
-                                    animate={{ opacity: 1, scale: 1 }}
-                                    exit={{ opacity: 0, scale: 0.95 }}
-                                    className="bg-white rounded-2xl sm:rounded-3xl border border-gray-200/90 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between overflow-hidden group relative"
-                                >
-                                    {/* Image with Heart Favorite Button on top-right */}
-                                    <div className="relative aspect-[4/3] sm:aspect-square overflow-hidden bg-stone-100">
-                                        <img
-                                            src={customImages[service.id] || (service.slug && customImages[service.slug]) || service.image || fallbackMap[service.fallbackVar] || fallbackMap.hairCut}
-                                            alt={service.name}
-                                            className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                                            onError={(e) => {
-                                                e.target.onerror = null;
-                                                e.target.src = fallbackMap[service.fallbackVar] || fallbackMap.hairCut;
-                                            }}
-                                            loading="lazy"
-                                        />
+                        return (
+                            <div
+                                key={service.id}
+                                className="bg-white rounded-2xl sm:rounded-3xl border border-gray-200/90 shadow-xs hover:shadow-lg transition-shadow duration-200 flex flex-col justify-between overflow-hidden group relative"
+                            >
+                                {/* Image with Heart Favorite Button on top-right */}
+                                <div className="relative aspect-[4/3] sm:aspect-square overflow-hidden bg-stone-100">
+                                    <img
+                                        src={customImages[service.id] || (service.slug && customImages[service.slug]) || service.image || fallbackMap[service.fallbackVar] || fallbackMap.hairCut}
+                                        alt={service.name}
+                                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                                        onError={(e) => {
+                                            e.target.onerror = null;
+                                            e.target.src = fallbackMap[service.fallbackVar] || fallbackMap.hairCut;
+                                        }}
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
 
                                         {/* Heart Icon Button matching reference image */}
                                         <button
@@ -484,11 +510,23 @@ const Services = () => {
                                             </button>
                                         </div>
                                     </div>
-                                </motion.div>
+                                </div>
                             );
                         })}
-                    </AnimatePresence>
                 </div>
+
+                {/* Seamless Auto-Load Sentinel + Show More Fallback */}
+                {visibleCount < filteredServices.length && (
+                    <div ref={loadMoreRef} className="mt-8 flex flex-col items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => setVisibleCount((prev) => Math.min(prev + 24, filteredServices.length))}
+                            className="px-6 py-2.5 rounded-full bg-white border border-amber-300 hover:bg-amber-50 text-amber-900 text-xs sm:text-sm font-bold shadow-xs transition active:scale-95"
+                        >
+                            Load More ({filteredServices.length - visibleCount} remaining)
+                        </button>
+                    </div>
+                )}
 
                 {/* Empty State */}
                 {filteredServices.length === 0 && (

@@ -135,7 +135,7 @@ const Services = () => {
     });
 
     // Re-render when live prices arrive from Google Sheets
-    const [, setPriceVersion] = useState(0);
+    const [priceVersion, setPriceVersion] = useState(0);
 
     useEffect(() => {
         const handlePricesUpdate = () => {

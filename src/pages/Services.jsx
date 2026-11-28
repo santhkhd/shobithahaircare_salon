@@ -395,7 +395,7 @@ const Services = () => {
                                         <img
                                             src={customImages[service.id] || (service.slug && customImages[service.slug]) || service.image || fallbackMap[service.fallbackVar] || fallbackMap.hairCut}
                                             alt={service.name}
-                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                            className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                                             onError={(e) => {
                                                 e.target.onerror = null;
                                                 e.target.src = fallbackMap[service.fallbackVar] || fallbackMap.hairCut;

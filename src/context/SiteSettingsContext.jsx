@@ -26,7 +26,7 @@ export const defaultSiteSettings = {
     salonStatus: {
         state: 'open', // 'open' | 'closed' | 'booked' | 'bridal_event'
         stateLabel: 'Open Today',
-        hours: '9:00 AM – 8:00 PM',
+        hours: 'Mon–Sat: 9:30 AM – 7:30 PM | Sun: 10:00 AM – 6:00 PM',
         notice: '',
         showStatusPill: true
     },

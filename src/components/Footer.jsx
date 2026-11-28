@@ -92,7 +92,7 @@ const Footer = () => {
                             <Link to="/services/hair-smoothening" className="hover:text-primary transition-colors font-medium">Permanent Hair Smoothening</Link>
                         </li>
                         <li>
-                            <Link to="/services/o3-bridal-facial" className="hover:text-primary transition-colors font-medium">Instant Glow Herbal Facial</Link>
+                            <Link to="/services/o3-gold-facial" className="hover:text-primary transition-colors font-medium">O3+ Gold & Bridal Facial</Link>
                         </li>
                         <li>
                             <Link to="/services/hair-color" className="hover:text-primary transition-colors font-medium">Global Hair Color & Balayage</Link>
@@ -116,7 +116,7 @@ const Footer = () => {
                         </li>
                         <li className="flex gap-3 text-gray-300 font-medium">
                             <FaClock className="mt-1 text-primary shrink-0" size={15} />
-                            <span>Mon - Sun: 10:00 AM – 6:00 PM</span>
+                            <span>Mon–Sat: 9:30 AM – 7:30 PM<br />Sun: 10:00 AM – 6:00 PM</span>
                         </li>
                     </ul>
                 </div>

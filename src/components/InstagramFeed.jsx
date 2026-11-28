@@ -1,48 +1,54 @@
 import React from 'react';
 import { FaInstagram, FaRegHeart, FaRegComment } from 'react-icons/fa';
+import bridalMuhurtham from '../assets/images/bridal-muhurtham.jpg';
+import bridalReceptionLook from '../assets/images/bridal-reception-look.jpg';
+import hairStylingVoluminous from '../assets/images/hair-styling-voluminous.jpg';
+import hairSmootheningAfter from '../assets/images/hair-smoothening-after.jpg';
+import luxuryGoldFacial from '../assets/images/luxury-gold-facial.jpg';
+import bridalMehndiArt from '../assets/images/bridal-mehndi-art.jpg';
 
 const feeds = [
     {
         id: 1,
-        image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&auto=format&fit=crop",
+        image: bridalMuhurtham,
         likes: "248",
         comments: "19",
         caption: "Muhurtham Bride Glam"
     },
     {
         id: 2,
-        image: "https://images.unsplash.com/photo-1522337660859-02fbefca4702?w=600&auto=format&fit=crop",
+        image: bridalReceptionLook,
         likes: "315",
         comments: "28",
         caption: "Reception Radiance"
     },
     {
         id: 3,
-        image: "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=600&auto=format&fit=crop",
+        image: hairStylingVoluminous,
         likes: "182",
         comments: "14",
-        caption: "Salon Aesthetic"
+        caption: "Voluminous Layer & Blowdry"
     },
     {
         id: 4,
-        image: "https://images.unsplash.com/photo-1562322140-8baeececf3df?w=600&auto=format&fit=crop",
+        image: hairSmootheningAfter,
         likes: "420",
         comments: "35",
         caption: "Silky Hair Smoothening"
     },
     {
         id: 5,
-        image: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=600&auto=format&fit=crop",
+        image: luxuryGoldFacial,
         likes: "196",
         comments: "12",
-        caption: "Radiant Skin Facial"
+        caption: "O3+ Gold Radiance Facial"
     },
     {
         id: 6,
-        image: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=600&auto=format&fit=crop",
+        image: bridalMehndiArt,
         likes: "338",
         comments: "22",
-        caption: "Deluxe Floral Spa Therapy"
+        caption: "Bridal Mehndi Artistry"
     },
 ];
 
@@ -86,7 +92,7 @@ const InstagramFeed = () => {
                             <img
                                 src={post.image}
                                 alt={post.caption}
-                                className="w-full h-full object-cover transition duration-500 group-hover:scale-110"
+                                className="w-full h-full object-cover object-top transition duration-500 group-hover:scale-110"
                                 loading="lazy"
                             />
                             <div className="absolute inset-0 bg-dark/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-2 text-white text-xs font-bold p-2 text-center">

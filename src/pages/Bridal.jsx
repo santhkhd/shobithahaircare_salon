@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { bridalPackages } from '../data/services';
 import { useBooking } from '../context/BookingContext';
@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import { 
     FaMedal, FaUsers, FaShieldAlt, FaGem, FaPaintBrush, 
     FaSpa, FaMagic, FaCrown, FaCheck, FaStar, 
-    FaCalendarCheck, FaArrowRight 
+    FaCalendarCheck, FaArrowRight, FaChevronLeft, FaChevronRight 
 } from 'react-icons/fa';
 import Logo from '../components/Logo';
 import { useSiteSettings } from '../context/SiteSettingsContext';
@@ -20,10 +20,60 @@ import bridalEngagementLook from '../assets/images/bridal-engagement-look.jpg';
 import bridalReceptionLook from '../assets/images/bridal-reception-look.jpg';
 import bridalGiftBoxes from '../assets/images/bridal-gift-boxes.jpg';
 
+const bridalSlides = [
+    {
+        eyebrow: 'SIGNATURE BRIDAL MAKEOVERS',
+        titleLine1: 'The Bridal',
+        titleHighlight: 'Studio',
+        quote: 'Every bride has a dream. We make sure you step into your forever looking',
+        quoteBold: 'breathtakingly divine.',
+        cta: 'Book Bridal Makeover',
+        serviceName: 'Bridal Makeover Package',
+        image: bridalHeroBride,
+        alt: 'Signature Bridal Studio Model'
+    },
+    {
+        eyebrow: 'TRADITIONAL KERALA MUHURTHAM',
+        titleLine1: 'Kerala Bridal',
+        titleHighlight: 'Elegance',
+        quote: 'Sweat-proof HD & Airbrush finish tailored for classic Kasavu sarees and',
+        quoteBold: 'temple gold jewellery.',
+        cta: 'Book Muhurtham Look',
+        serviceName: 'Kerala Muhurtham Bridal Makeup',
+        image: bridalBannerBride,
+        alt: 'Kerala Muhurtham Bride'
+    },
+    {
+        eyebrow: 'ENGAGEMENT & RECEPTION',
+        titleLine1: 'Reception',
+        titleHighlight: 'Radiance',
+        quote: 'Soft-glam evening artistry, luminous skin prep, and custom hair styling',
+        quoteBold: 'made to shine in every photo.',
+        cta: 'Book Reception Makeover',
+        serviceName: 'Reception Bridal Makeup',
+        image: bridalReceptionLook,
+        alt: 'Reception Bridal Look'
+    }
+];
+
 const Bridal = () => {
     const { openBooking } = useBooking();
     const { brandingSettings } = useSiteSettings();
     const showWatermarkLogo = Boolean(brandingSettings?.showWatermarkLogo);
+    const [activeSlide, setActiveSlide] = useState(0);
+    const [isPaused, setIsPaused] = useState(false);
+
+    useEffect(() => {
+        if (isPaused) return;
+        const timer = setInterval(() => {
+            setActiveSlide((prev) => (prev + 1) % bridalSlides.length);
+        }, 4500);
+        return () => clearInterval(timer);
+    }, [isPaused]);
+
+    const currentHero = bridalSlides[activeSlide];
+    const prevSlide = () => setActiveSlide((prev) => (prev - 1 + bridalSlides.length) % bridalSlides.length);
+    const nextSlide = () => setActiveSlide((prev) => (prev + 1) % bridalSlides.length);
 
     useEffect(() => {
         document.title = "The Bridal Studio | Signature Bridal Makeovers | Shobitha Haircare Kanhangad";
@@ -80,62 +130,95 @@ const Bridal = () => {
     return (
         <div className="bg-[#FAF9F5] min-h-screen pb-20">
 
-            {/* 1. HERO BANNER - REGAL BURGUNDY / CRIMSON BRIDAL STUDIO HERO */}
-            <section className="bg-gradient-to-r from-[#4A0A16] via-[#5C101F] to-[#3B0710] rounded-b-3xl sm:rounded-b-[40px] relative overflow-hidden shadow-xl text-white pt-24 sm:pt-28 pb-8 sm:pb-12 min-h-[350px] sm:min-h-[420px] flex items-center select-none">
-                {/* Right-side portrait image extending to top, bottom, and right edges */}
-                <div className="absolute right-0 top-0 bottom-0 w-[55%] sm:w-[50%] md:w-[45%] h-full overflow-hidden pointer-events-none">
-                    <img
-                        src={bridalHeroBride}
-                        alt="Signature Bridal Studio Model"
-                        className="w-full h-full object-cover object-top"
-                        loading="eager"
-                    />
-                    {/* Soft smooth gradient blend from burgundy into the photo */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-[#4A0A16] via-[#4A0A16]/50 via-25% to-transparent pointer-events-none" />
-                </div>
+            {/* 1. HERO CAROUSEL - REGAL BURGUNDY / CRIMSON BRIDAL STUDIO HERO */}
+            <section
+                onMouseEnter={() => setIsPaused(true)}
+                onMouseLeave={() => setIsPaused(false)}
+                className="bg-gradient-to-r from-[#4A0A16] via-[#5C101F] to-[#3B0710] rounded-b-3xl sm:rounded-b-[40px] relative overflow-hidden shadow-xl text-white pt-28 sm:pt-32 pb-10 sm:pb-12 select-none"
+            >
+                <div className="container-custom px-4 sm:px-8 md:px-12 relative z-10">
+                    <div className="grid grid-cols-1 md:grid-cols-12 items-center gap-6 md:gap-8">
+                        {/* Left-side typography and CTA */}
+                        <div className="md:col-span-7 flex flex-col justify-center">
+                            <div className="flex items-center gap-2 mb-2.5">
+                                <span className="text-[#E6B860] font-black uppercase tracking-[0.18em] text-[10px] sm:text-xs">
+                                    {currentHero.eyebrow}
+                                </span>
+                                <span className="w-6 sm:w-10 h-[1.5px] bg-[#E6B860]/80"></span>
+                            </div>
 
-                {/* Left-side typography and CTA */}
-                <div className="container-custom px-4 sm:px-6 relative z-10 w-full">
-                    <div className="w-[64%] sm:w-[58%] md:w-[52%] pl-1 sm:pl-4 py-2 flex flex-col justify-center">
-                        {/* Eyebrow */}
-                        <div className="flex items-center gap-2 mb-2">
-                            <span className="text-[#E6B860] font-black uppercase tracking-[0.18em] text-[9.5px] sm:text-xs">
-                                SIGNATURE BRIDAL MAKEOVERS
-                            </span>
-                            <span className="w-6 sm:w-10 h-[1.5px] bg-[#E6B860]/80"></span>
+                            <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-extrabold leading-[1.12] tracking-tight">
+                                {currentHero.titleLine1} <br />
+                                <span className="text-[#E6B860] font-serif">{currentHero.titleHighlight}</span>
+                            </h1>
+
+                            <p className="italic text-amber-100/90 text-xs sm:text-sm font-light leading-relaxed my-3 sm:my-4 max-w-md">
+                                "{currentHero.quote}{' '}
+                                <strong className="font-bold text-white not-italic">{currentHero.quoteBold}</strong>"
+                            </p>
+
+                            <div className="mt-1">
+                                <button
+                                    type="button"
+                                    onClick={() => openBooking({ name: currentHero.serviceName, category: 'Bridal' })}
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#B97A1E] via-[#A86B14] to-[#8E580B] hover:from-[#A86E18] hover:to-[#7E4C07] text-white font-bold text-xs sm:text-sm shadow-md active:scale-95 transition-all w-fit"
+                                >
+                                    <FaCalendarCheck size={12} />
+                                    <span>{currentHero.cta}</span>
+                                    <FaArrowRight size={10} />
+                                </button>
+                            </div>
                         </div>
 
-                        {/* Dual-Tone Headline */}
-                        <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-extrabold leading-[1.12] tracking-tight">
-                            The Bridal <br />
-                            <span className="text-[#E6B860] font-serif">Studio</span>
-                        </h1>
-
-                        {/* Tagline / Quote */}
-                        <p className="italic text-amber-100/90 text-[11px] sm:text-xs md:text-sm font-light leading-relaxed my-2.5 sm:my-3 max-w-sm">
-                            "Every bride has a dream. We make sure you step into your forever looking <strong className="font-bold text-white not-italic">breathtakingly divine.</strong>"
-                        </p>
-
-                        {/* Golden Pill CTA Button */}
-                        <div className="mt-1 sm:mt-2">
-                            <button
-                                type="button"
-                                onClick={() => openBooking({ name: 'Bridal Makeover Package', category: 'Bridal' })}
-                                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-[#B97A1E] via-[#A86B14] to-[#8E580B] hover:from-[#A86B14] hover:to-[#7E4C07] text-white font-bold text-xs sm:text-sm shadow-md active:scale-95 transition-all w-fit"
-                            >
-                                <FaCalendarCheck size={11} />
-                                <span>Book Bridal Makeover</span>
-                                <FaArrowRight size={10} />
-                            </button>
+                        {/* Right-side neatly framed portrait (never crops face/forehead) */}
+                        <div className="md:col-span-5 flex justify-center md:justify-end">
+                            <div className="relative w-56 sm:w-64 md:w-72 aspect-[4/4.3] rounded-3xl overflow-hidden border-2 border-[#E6B860]/50 shadow-2xl bg-[#3B0710]">
+                                <img
+                                    key={activeSlide}
+                                    src={currentHero.image}
+                                    alt={currentHero.alt}
+                                    className="w-full h-full object-cover object-[center_15%] transition-opacity duration-500"
+                                    loading="eager"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-[#3B0710]/40 via-transparent to-transparent pointer-events-none" />
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                {/* Pagination Dots */}
-                <div className="absolute bottom-2.5 sm:bottom-3.5 left-[48%] sm:left-[45%] -translate-x-1/2 z-20 flex items-center gap-1.5 sm:gap-2">
-                    <span className="w-3 h-3 rounded-full bg-[#E6B860] ring-2 ring-white shadow-xs" />
-                    <span className="w-2 h-2 rounded-full bg-white/95 shadow-xs" />
-                    <span className="w-2 h-2 rounded-full bg-white/95 shadow-xs" />
+                {/* Left / Right Carousel Arrows */}
+                <button
+                    type="button"
+                    onClick={prevSlide}
+                    aria-label="Previous bridal slide"
+                    className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center transition z-20 active:scale-90"
+                >
+                    <FaChevronLeft size={12} />
+                </button>
+                <button
+                    type="button"
+                    onClick={nextSlide}
+                    aria-label="Next bridal slide"
+                    className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center transition z-20 active:scale-90"
+                >
+                    <FaChevronRight size={12} />
+                </button>
+
+                {/* Interactive Pagination Dots */}
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+                    {bridalSlides.map((_, idx) => (
+                        <button
+                            key={idx}
+                            type="button"
+                            onClick={() => setActiveSlide(idx)}
+                            aria-label={`Go to bridal slide ${idx + 1}`}
+                            className={`transition-all duration-300 rounded-full cursor-pointer ${
+                                activeSlide === idx
+                                    ? 'w-6 h-2.5 bg-[#E6B860] ring-2 ring-white/80'
+                                    : 'w-2.5 h-2.5 bg-white/60 hover:bg-white'
+                            }`}
+                        />
+                    ))}
                 </div>
             </section>
 

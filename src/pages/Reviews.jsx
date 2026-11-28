@@ -102,7 +102,7 @@ const Reviews = () => {
         : reviews.filter(r => r.category === activeCategory);
 
     return (
-        <div className="pt-24 sm:pt-28 pb-20 bg-[#FAF9F5] min-h-screen">
+        <div className="pt-28 sm:pt-32 pb-20 bg-[#FAF9F5] min-h-screen">
             <div className="container-custom px-4 sm:px-6 max-w-4xl">
 
                 {/* 1. HERO TITLE SECTION WITH LAUREL WREATHS */}

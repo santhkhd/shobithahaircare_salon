@@ -140,7 +140,7 @@ const WeddingStore = () => {
     };
 
     return (
-        <div className="bg-[#FAF9F5] min-h-screen pt-24 pb-20">
+        <div className="bg-[#FAF9F5] min-h-screen pt-28 sm:pt-32 pb-20">
 
             {/* Added to Cart Notification Toast */}
             {addedAlert && (

@@ -49,7 +49,7 @@ const Blog = () => {
     const featuredPost = allPosts.find(p => p.featured) || allPosts[0];
 
     return (
-        <div className="pt-24 sm:pt-28 pb-20 bg-[#FAF9F5] min-h-screen">
+        <div className="pt-28 sm:pt-32 pb-20 bg-[#FAF9F5] min-h-screen">
             <div className="container-custom px-4 sm:px-6 max-w-5xl">
 
                 {/* 1. Header with Golden Laurels */}

@@ -63,7 +63,7 @@ const Pricing = () => {
     }, []);
 
     return (
-        <div className="pt-24 sm:pt-28 pb-20 bg-[#FAF9F5] min-h-screen">
+        <div className="pt-28 sm:pt-32 pb-20 bg-[#FAF9F5] min-h-screen">
             {/* 1. HERO TITLE SECTION WITH GOLD LAUREL WREATH BRANCHES */}
             <section className="text-center pt-2 sm:pt-4 pb-6 sm:pb-8">
                 {/* Top Eyebrow with Lines */}

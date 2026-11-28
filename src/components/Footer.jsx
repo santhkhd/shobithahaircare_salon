@@ -8,7 +8,7 @@ const Footer = () => {
     const { pageVisibility, brandingSettings } = useSiteSettings();
     const showFooterLogo = brandingSettings?.showFooterLogo !== false;
     return (
-        <footer className="bg-dark text-white pt-16 pb-10 border-t border-white/10">
+        <footer className="bg-dark text-white pt-16 pb-24 lg:pb-10 border-t border-white/10">
             <div className="container-custom grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12 px-4 sm:px-6">
                 {/* Brand Column */}
                 <div>

@@ -201,7 +201,7 @@ const Gallery = () => {
         : galleryItems.filter(item => item.category === filter);
 
     return (
-        <div className="pt-24 sm:pt-28 pb-20 bg-[#FAF9F5] min-h-screen">
+        <div className="pt-28 sm:pt-32 pb-20 bg-[#FAF9F5] min-h-screen">
             <div className="container-custom px-4 sm:px-6">
 
                 {/* 1. HERO TITLE SECTION WITH GOLD LAUREL WREATH BRANCHES */}

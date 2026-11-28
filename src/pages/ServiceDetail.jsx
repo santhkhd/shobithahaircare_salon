@@ -158,7 +158,7 @@ const ServiceDetail = () => {
     );
 
     return (
-        <div className="pt-24 md:pt-28 pb-16 bg-[#FAF8F5] min-h-screen">
+        <div className="pt-28 md:pt-32 pb-16 bg-[#FAF8F5] min-h-screen">
             <div className="container-custom px-4 sm:px-6">
                 
                 {/* 1. Complete Breadcrumb Navigation */}

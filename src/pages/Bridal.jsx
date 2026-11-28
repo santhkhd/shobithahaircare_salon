@@ -134,7 +134,7 @@ const Bridal = () => {
             <section
                 onMouseEnter={() => setIsPaused(true)}
                 onMouseLeave={() => setIsPaused(false)}
-                className="bg-gradient-to-r from-[#4A0A16] via-[#5C101F] to-[#3B0710] rounded-b-3xl sm:rounded-b-[40px] relative overflow-hidden shadow-xl text-white pt-28 sm:pt-32 pb-10 sm:pb-12 select-none"
+                className="bg-gradient-to-r from-[#4A0A16] via-[#5C101F] to-[#3B0710] rounded-b-3xl sm:rounded-b-[40px] relative overflow-hidden shadow-xl text-white pt-32 sm:pt-36 pb-10 sm:pb-12 select-none"
             >
                 <div className="container-custom px-4 sm:px-8 md:px-12 relative z-10">
                     <div className="grid grid-cols-1 md:grid-cols-12 items-center gap-6 md:gap-8">
